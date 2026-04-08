@@ -1,14 +1,19 @@
 const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL || "http://localhost:8000";
+  import.meta.env.VITE_API_BASE_URL || "http://localhost:3333";
 
 export async function searchConcept(query) {
-  const response = await fetch(`${API_BASE_URL}/api/search`, {
+  const response = await fetch(`${API_BASE_URL}/api/search/full`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
       Accept: "application/json",
     },
-    body: JSON.stringify({ query }),
+    body: JSON.stringify({
+      query: query,
+      limit: 10,
+      concept_pos: "na",
+      plot: "umap",
+    }),
   });
 
   if (!response.ok) {
@@ -22,5 +27,5 @@ export async function searchConcept(query) {
     throw new Error(message);
   }
 
-  return response.json();
+  return await response.json();
 }

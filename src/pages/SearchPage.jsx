@@ -1,27 +1,75 @@
 import SearchForm from "../components/SearchForm";
 import ResultsTable from "../components/ResultsTable";
-//import ChartPanel from "../components/ChartPanel";
-import { useSearch } from "../hooks/useSearch";
+import logo from "../assets/logo.png";
+import { useSearch, formatElapsed } from "../hooks/useSearch";
+import "../assets/styles/SearchPage.css";
 
 export default function SearchPage() {
   const { data, loading, error, runSearch } = useSearch();
 
   return (
-    <div style={{ maxWidth: 1200, margin: "0 auto", padding: 24 }}>
-      <h1>Biblical Greek Semantic Search</h1>
+    <div className="search-page">
+      <div className="search-page__container">
+        <header className="search-page__hero">
+          <div className="search-page__hero-text">
+            <span className="search-page__badge">
+              Semantic Retrieval Interface
+            </span>
+            <h1 className="search-page__title">Biblical Greek Semantic</h1>
+            <p className="search-page__subtitle">
+              Search semantic relationships in Biblical Greek with a clean
+              research-oriented interface.
+            </p>
+          </div>
+          <div className="search-page__hero-image">
+            <img src={logo} alt="Logo" className="logo-image" />
+          </div>
+        </header>
 
-      <SearchForm onSearch={runSearch} loading={loading} />
+        <section className="search-page__search-card">
+          <SearchForm onSearch={runSearch} loading={loading} />
+        </section>
 
-      {error && <p style={{ color: "red" }}>{error}</p>}
+        {error && (
+          <div className="search-page__error">
+            <strong>Error:</strong> {error}
+          </div>
+        )}
 
-      <p>
-        <strong>Query:</strong> {data.query || "-"} <br />
-        <strong>Resultados:</strong> {data.summary.total_results} <br />
-        <strong>Modelo:</strong> {data.summary.model} <br />
-        <strong>Tempo:</strong> {data.summary.elapsed_ms} ms
-      </p>
+        <section className="search-page__stats">
+          <div className="stat-card">
+            <span className="stat-card__label">Query</span>
+            <span className="stat-card__value">{data.query || "-"}</span>
+          </div>
 
-      <ResultsTable results={data.results} />
+          <div className="stat-card">
+            <span className="stat-card__label">Results</span>
+            <span className="stat-card__value">
+              {data.summary.total_results}
+            </span>
+          </div>
+
+          <div className="stat-card">
+            <span className="stat-card__label">Model</span>
+            <span className="stat-card__value">{data.summary.model}</span>
+          </div>
+
+          <div className="stat-card">
+            <span className="stat-card__label">Time</span>
+            <span className="stat-card__value">
+              {formatElapsed(data.summary?.elapsed_ms)}{" "}
+            </span>
+          </div>
+        </section>
+
+        <section className="search-page__results-card">
+          <div className="search-page__section-header">
+            <h2>Ranked Results</h2>
+            <p>Returned entries from your backend search API.</p>
+          </div>
+          <ResultsTable results={data} />
+        </section>
+      </div>
     </div>
   );
 }

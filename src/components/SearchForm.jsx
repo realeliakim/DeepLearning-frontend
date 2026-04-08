@@ -11,18 +11,15 @@ export default function SearchForm({ onSearch, loading }) {
   }
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      style={{ display: "flex", gap: "8px", marginBottom: 20 }}
-    >
+    <form onSubmit={handleSubmit}>
       <input
+        type="text"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         placeholder="Ex.: νόμος, πίστις, ζωή αἰώνιος"
-        style={{ flex: 1, padding: 10 }}
       />
       <button type="submit" disabled={loading}>
-        {loading ? "Buscando..." : "Buscar"}
+        {loading ? "Searching..." : "Search"}
       </button>
     </form>
   );
