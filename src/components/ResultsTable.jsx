@@ -169,7 +169,6 @@ export default function ResultsTable({ results, apiBaseUrl = "" }) {
               <strong>Visualization:</strong>{" "}
               {results.results.visualization.type}
             </p>
-
             <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
               <button
                 style={buttonStyle}
@@ -191,13 +190,13 @@ export default function ResultsTable({ results, apiBaseUrl = "" }) {
               )}
             </div>
 
-            {Array.isArray(results.results.visualization.missing_embeddings) &&
+            {/*Array.isArray(results.results.visualization.missing_embeddings) &&
               results.results.visualization.missing_embeddings.length > 0 && (
                 <p style={{ marginTop: 10 }}>
                   <strong>Missing embeddings:</strong>{" "}
                   {results.visualization.missing_embeddings.join(", ")}
                 </p>
-              )}
+              )*/}
           </div>
         )}
       </section>
