@@ -237,7 +237,7 @@ const tdStyle = {
   padding: "10px 12px",
   borderBottom: "1px solid #eee",
   verticalAlign: "top",
-  textAlign: "center",
+  textAlign: "left",
 };
 
 const cardStyle = {
