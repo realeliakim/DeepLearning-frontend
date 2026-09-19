@@ -130,22 +130,25 @@ function VisualizationModal({ open, onClose, src, title }) {
 export default function ResultsTable({ results, apiBaseUrl = "" }) {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
+  const searchResult = results?.results;
+  const explanation = searchResult?.explanation;
+
   const visualizationUrl = useMemo(() => {
-    const url = results.results?.visualization?.url;
+    const url = searchResult?.visualization?.url;
     console.log(url);
     if (!url) return null;
     return apiBaseUrl ? `${apiBaseUrl}${url}` : url;
-  }, [results, apiBaseUrl]);
+  }, [searchResult, apiBaseUrl]);
 
-  if (!results || typeof results !== "object") {
+  if (!searchResult || typeof searchResult !== "object") {
     return <p>No results founded.</p>;
   }
 
   const hasAnyData =
-    results.results.semantic_core?.length ||
-    results.results.associated_concepts?.length ||
-    results.results.context_terms?.length ||
-    results.results.top_verses?.length;
+    searchResult.semantic_core?.length ||
+    searchResult.associated_concepts?.length ||
+    searchResult.context_terms?.length ||
+    searchResult.top_verses?.length;
 
   if (!hasAnyData) {
     return <p>No results founded.</p>;
@@ -156,18 +159,17 @@ export default function ResultsTable({ results, apiBaseUrl = "" }) {
       <section style={cardStyle}>
         <h2 style={{ marginTop: 0 }}>Search Result</h2>
         <p>
-          <strong>Query:</strong> {results.query || "—"}
+          <strong>Query:</strong> {searchResult.query || "—"}
         </p>
         <p>
           <strong>Normalized:</strong>{" "}
-          {results.results.query_concept?.normalized || "—"}
+          {searchResult.query_concept?.normalized || "—"}
         </p>
 
-        {results.results.visualization && (
+        {searchResult.visualization && (
           <div style={{ marginTop: 16 }}>
             <p style={{ marginBottom: 8 }}>
-              <strong>Visualization:</strong>{" "}
-              {results.results.visualization.type}
+              <strong>Visualization:</strong> {searchResult.visualization.type}
             </p>
             <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
               <button
@@ -190,8 +192,8 @@ export default function ResultsTable({ results, apiBaseUrl = "" }) {
               )}
             </div>
 
-            {/*Array.isArray(results.results.visualization.missing_embeddings) &&
-              results.results.visualization.missing_embeddings.length > 0 && (
+            {/*Array.isArray(searchResult.visualization.missing_embeddings) &&
+              searchResult.visualization.missing_embeddings.length > 0 && (
                 <p style={{ marginTop: 10 }}>
                   <strong>Missing embeddings:</strong>{" "}
                   {results.visualization.missing_embeddings.join(", ")}
@@ -201,19 +203,13 @@ export default function ResultsTable({ results, apiBaseUrl = "" }) {
         )}
       </section>
 
-      <SectionTable
-        title="Semantic Core"
-        rows={results.results.semantic_core}
-      />
+      <SectionTable title="Semantic Core" rows={searchResult.semantic_core} />
       <SectionTable
         title="Associated Concepts"
-        rows={results.results.associated_concepts}
+        rows={searchResult.associated_concepts}
       />
-      <SectionTable
-        title="Context Terms"
-        rows={results.results.context_terms}
-      />
-      <VersesTable verses={results.results.top_verses} />
+      {/*<SectionTable title="Context Terms" rows={searchResult.context_terms} />*/}
+      <VersesTable verses={searchResult.top_verses} />
 
       <VisualizationModal
         open={isModalOpen}
@@ -221,6 +217,76 @@ export default function ResultsTable({ results, apiBaseUrl = "" }) {
         src={visualizationUrl}
         title={`Visualization: ${results.visualization?.type || "plot"}`}
       />
+
+      <section style={cardStyle}>
+        <h2>Visão Geral</h2>
+        <p style={textStyle}>{searchResult.explanation.summary}</p>
+
+        <h2>Núcleo Semântico</h2>
+        {/*<p style={textStyle}>
+          {searchResult.explanation.semantic_core_analysis}
+        </p>*/}
+        <ul style={textStyle}>
+          {searchResult.explanation.semantic_core_analysis.map(
+            (observation, index) => (
+              <li style={textStyle} key={index}>
+                {observation}
+              </li>
+            ),
+          )}
+        </ul>
+        <h2>Conceitos Relacionados</h2>
+        {/*<p style={textStyle}>
+          {searchResult.explanation.related_concepts_analysis}
+        </p>*/}
+        <ul style={textStyle}>
+          {searchResult.explanation.related_concepts_analysis.map(
+            (observation, index) => (
+              <li style={textStyle} key={index}>
+                {observation}
+              </li>
+            ),
+          )}
+        </ul>
+        <h2>Observações Teológicas</h2>
+        <ul style={textStyle}>
+          {searchResult.explanation.theological_observations.map(
+            (observation, index) => (
+              <li style={textStyle} key={index}>
+                {observation}
+              </li>
+            ),
+          )}
+        </ul>
+        <h2>Questões Exegeticas</h2>
+        <ol>
+          {searchResult.explanation.exegetical_questions.map(
+            (observation, index) => (
+              <li style={textStyle} key={index}>
+                {observation}
+              </li>
+            ),
+          )}
+        </ol>
+        <h2>Aplicações</h2>
+        {/*<p style={textStyle}>{searchResult.explanation.applications}</p>*/}
+        <ul>
+          {searchResult.explanation.applications.map((observation, index) => (
+            <li style={textStyle} key={index}>
+              {observation}
+            </li>
+          ))}
+        </ul>
+        <h2>Limitações</h2>
+        {/*<p style={textStyle}>{searchResult.explanation.limitation}</p>*/}
+        <ul>
+          {searchResult.explanation.limitation.map((observation, index) => (
+            <li style={textStyle} key={index}>
+              {observation}
+            </li>
+          ))}
+        </ul>
+      </section>
     </div>
   );
 }
@@ -245,6 +311,13 @@ const cardStyle = {
   borderRadius: 12,
   padding: 16,
   background: "#fff",
+};
+
+const textStyle = {
+  textAlign: "justify",
+  lineHeight: 1.3,
+  fontSize: 18,
+  paddingBottom: 15,
 };
 
 const buttonStyle = {
